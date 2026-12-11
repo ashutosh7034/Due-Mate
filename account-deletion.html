@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete Your DueMate Account</title>
+  <meta name="description" content="Instructions and request options for deleting a DueMate account and local app data.">
+  <link rel="canonical" href="https://YOUR-SITE.netlify.app/account-deletion.html">
+  <link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><nav class="nav container" aria-label="Primary navigation"><a class="brand" href="index.html"><img src="assets/logo.png" alt="">DueMate</a><button class="menu-button" type="button" aria-expanded="false" aria-controls="nav-links" data-menu-button>Menu</button><div class="nav-links" id="nav-links" data-nav-links><a href="index.html">Home</a><a href="privacy-policy.html">Privacy</a><a href="support.html">Support</a></div></nav></header>
+  <main id="main">
+    <header class="page-hero"><div class="container"><div class="eyebrow">Account control</div><h1>Delete Your Account</h1><p>This page explains the verified account deletion workflow for DueMate.</p></div></header>
+    <div class="container">
+      <article class="legal">
+        <section><h2>Delete from inside DueMate</h2><ol><li>Open the DueMate app and sign in.</li><li>Open Profile.</li><li>Select <strong>Delete Account</strong>.</li><li>Review the confirmation and confirm deletion.</li></ol><p>The app cancels scheduled notifications, clears local tasks, reminders, notifications, categories, app settings, account credentials, profile session information, and returns to the sign-in screen.</p></section>
+        <section><h2>What is deleted</h2><div class="table-wrap"><table><thead><tr><th>Data</th><th>Deletion behavior</th></tr></thead><tbody><tr><td>Local account credentials</td><td>Registered email, name, account identifier, salt, and password hash are removed from local account records; the session is cleared.</td></tr><tr><td>Tasks and subtasks</td><td>All rows in the local SQLite database are cleared.</td></tr><tr><td>Reminders and notifications</td><td>All scheduled reminders and in-app notification history are cleared or canceled.</td></tr><tr><td>Categories and settings</td><td>App categories and app-settings rows are cleared.</td></tr><tr><td>Profile photo</td><td>The profile-photo reference is cleared with the account session. The source app does not verify whether an independently copied image file remains elsewhere on the device.</td></tr></tbody></table></div></section>
+        <section><h2>Backups and remote retention</h2><p>Delete Account clears current app data. It does not locate or delete an exported JSON backup that the user previously saved outside the app or shared with another service.</p><p>Firebase is not initialized in the verified source and no remote account service is configured. Therefore no cloud-account deletion or remote-retention period is verified. If cloud authentication is enabled in a future release, this page must be revised and the live cloud deletion process described.</p></section>
+        <section><h2>Deletion timing</h2><p>The in-app deletion flow acts immediately against the local database and account records. Android OS process behavior or user-owned external copies may affect when other copies disappear.</p></section>
+        <section><h2>Request deletion without app access</h2><div class="notice warning"><strong>Developer configuration required:</strong> No verified support email is available. This request form does not send automatically until the developer replaces the placeholder below with a real receiving email and host service or mail workflow.</div><p>A future email request would be a <strong>manual request</strong>, not immediate automatic account deletion. The developer must verify identity and the applicable account before action.</p></section>
+        <section><h2>Deletion request form</h2><form class="form" id="deletion-form">
+          <div class="field"><label for="email">Email address associated with the account</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="description">Optional description</label><textarea id="description" name="description"></textarea></div>
+          <div class="check field"><input id="confirm" name="confirm" type="checkbox" required><label for="confirm">I confirm that I want to request deletion of the DueMate account associated with the email above.</label></div>
+          <button class="button full" type="submit">Prepare Email Request</button>
+          <p id="form-status" class="notice" role="status">[DEVELOPER SUPPORT EMAIL REQUIRED] No request has been sent.</p>
+        </form></section>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="container"><div class="footer-grid"><div><a class="brand" href="index.html"><img src="assets/logo.png" alt="">DueMate</a></div><div><h3>Legal</h3><div class="footer-links"><a href="privacy-policy.html">Privacy</a><a href="terms-of-service.html">Terms</a></div></div><div><h3>Support</h3><div class="footer-links"><a href="support.html">Support</a></div></div></div><div class="footer-bottom">© <span data-year></span> DueMate.</div></div></footer>
+  <script src="js/main.js"></script>
+  <script>
+    document.getElementById('deletion-form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const status = document.getElementById('form-status');
+      if (!event.currentTarget.checkValidity()) { event.currentTarget.reportValidity(); return; }
+      status.textContent = 'No request was sent. A verified support email and request destination must be configured before this form can submit.';
+    });
+  </script>
+</body>
+</html>
