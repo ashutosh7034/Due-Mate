@@ -51,3 +51,12 @@ app.*.map.json
 *.apk
 *.aab
 !apk/README.md
+
+# Android release signing keys and secrets
+*.jks
+*.keystore
+**/android/key.properties
+android/key.properties
+release/*.aab
+release/*.apk
+!release/README.md

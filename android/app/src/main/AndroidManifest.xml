@@ -4,16 +4,16 @@
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Exact alarms so deadline reminders fire on time.
-         USE_EXACT_ALARM is granted automatically at install time on Android 13+ (API 33+)
-         for reminder/calendar apps, ensuring AlarmManager.setExactAndAllowWhileIdle fires on time.
-         SCHEDULE_EXACT_ALARM is kept for Android 12 (API 31-32) compatibility. -->
+         SCHEDULE_EXACT_ALARM is used for Android 12+ (API 31+). When denied by the
+         user on Android 13+, DueMate gracefully falls back to inexactAllowWhileIdle.
+         USE_EXACT_ALARM is intentionally omitted for Google Play policy compliance. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
 
 
     <application
         android:label="DueMate"
         android:name="${applicationName}"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"

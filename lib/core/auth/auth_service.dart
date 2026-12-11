@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,6 +17,7 @@ class AuthService {
 
   static const _userSessionKey = 'duemate_auth_user_session';
   static const _registeredAccountsKey = 'duemate_registered_accounts';
+  static const int _pbkdf2Iterations = 10000;
   final _authStateController = StreamController<AuthUser?>.broadcast();
   AuthUser? _currentUser;
   bool _initialized = false;
@@ -23,6 +26,7 @@ class AuthService {
   AuthUser? get currentUser => _currentUser;
   Stream<AuthUser?> get authStateChanges => _authStateController.stream;
   bool get isInitialized => _initialized;
+  bool get isCloudAuthEnabled => _useFirebaseAuth;
 
   Future<void> _init() async {
     try {
@@ -100,6 +104,36 @@ class AuthService {
     return {};
   }
 
+  String _generateSalt() {
+    final rng = Random.secure();
+    final bytes = List<int>.generate(16, (_) => rng.nextInt(256));
+    return base64Encode(bytes);
+  }
+
+  String _hashPassword(String password, String saltBase64) {
+    final salt = base64Decode(saltBase64);
+    final key = utf8.encode(password);
+    final hmac = Hmac(sha256, key);
+    var u = hmac.convert([...salt, 0, 0, 0, 1]).bytes;
+    final result = List<int>.from(u);
+    for (var i = 1; i < _pbkdf2Iterations; i++) {
+      u = hmac.convert(u).bytes;
+      for (var j = 0; j < result.length; j++) {
+        result[j] ^= u[j];
+      }
+    }
+    return base64Encode(result);
+  }
+
+  bool _constantTimeEquals(String a, String b) {
+    if (a.length != b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
+    }
+    return diff == 0;
+  }
+
   Future<void> _saveRegisteredAccount({
     required String email,
     required String fullName,
@@ -110,11 +144,14 @@ class AuthService {
     try {
       final prefs = await SharedPreferences.getInstance();
       final accounts = await _loadRegisteredAccounts();
+      final salt = _generateSalt();
+      final passwordHash = _hashPassword(password, salt);
       accounts[email] = {
         'id': userId,
         'email': email,
         'fullName': fullName,
-        'password': password,
+        'salt': salt,
+        'passwordHash': passwordHash,
         'createdAt': createdAt.toIso8601String(),
       };
       await prefs.setString(_registeredAccountsKey, jsonEncode(accounts));
@@ -250,7 +287,13 @@ class AuthService {
       );
     }
 
-    if (account['password'] != password) {
+    final storedHash = account['passwordHash'] as String?;
+    final storedSalt = account['salt'] as String?;
+    if (storedHash == null || storedSalt == null) {
+      return const AuthResult.failure('Invalid email or password.');
+    }
+    final computedHash = _hashPassword(password, storedSalt);
+    if (!_constantTimeEquals(storedHash, computedHash)) {
       return const AuthResult.failure('Invalid email or password.');
     }
 
@@ -366,12 +409,43 @@ class AuthService {
       }
     }
 
-    // Local authentication: verify account exists
-    final accounts = await _loadRegisteredAccounts();
-    if (!accounts.containsKey(cleanEmail)) {
-      return const AuthResult.failure('No account found for this email.');
+    return const AuthResult.failure(
+      'Email password reset is only available when cloud authentication is enabled.',
+    );
+  }
+
+  /// Permanently deletes the current user's account credentials and session.
+  Future<AuthResult> deleteAccount() async {
+    final user = _currentUser;
+    if (user == null) {
+      return const AuthResult.failure('No user is currently signed in.');
     }
 
+    if (_useFirebaseAuth) {
+      try {
+        final fbUser = fb.FirebaseAuth.instance.currentUser;
+        if (fbUser != null) {
+          await fbUser.delete();
+        }
+      } on fb.FirebaseAuthException catch (e) {
+        return AuthResult.failure(_mapFirebaseError(e.code, e.message));
+      } catch (_) {
+        return const AuthResult.failure(
+          'Could not delete cloud account. Please sign in again and retry.',
+        );
+      }
+    }
+
+    try {
+      final accounts = await _loadRegisteredAccounts();
+      accounts.remove(user.email);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_registeredAccountsKey, jsonEncode(accounts));
+    } catch (_) {}
+
+    _currentUser = null;
+    await _clearSession();
+    _authStateController.add(null);
     return const AuthResult.success(null);
   }
 

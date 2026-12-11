@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DueMate Data Safety Information</title>
+  <meta name="description" content="An understandable overview of DueMate data categories and storage practices.">
+  <link rel="canonical" href="https://YOUR-SITE.netlify.app/data-safety.html">
+  <link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><nav class="nav container" aria-label="Primary navigation"><a class="brand" href="index.html"><img src="assets/logo.png" alt="">DueMate</a><button class="menu-button" type="button" aria-expanded="false" aria-controls="nav-links" data-menu-button>Menu</button><div class="nav-links" id="nav-links" data-nav-links><a href="index.html">Home</a><a href="privacy-policy.html">Privacy</a><a href="support.html">Support</a></div></nav></header>
+  <main id="main">
+    <header class="page-hero"><div class="container"><div class="eyebrow">Transparency</div><h1>Data Safety</h1><p>This explanatory page summarizes verified app behavior. It is not a replacement for the Google Play Console Data Safety form.</p></div></header>
+    <div class="container">
+      <article class="legal">
+        <section><h2>Data categories</h2><div class="table-wrap"><table><thead><tr><th>Category</th><th>Purpose</th><th>Storage</th><th>Shared by app</th><th>Deletion</th></tr></thead><tbody>
+          <tr><td>Tasks, subtasks, notes, deadlines</td><td>Core planning and reminder functionality</td><td>Local SQLite database</td><td>Not transmitted by verified source; JSON export is user-controlled</td><td>Delete tasks, clear app data, or delete account</td></tr>
+          <tr><td>Categories and app settings</td><td>Organization and app appearance</td><td>Local SQLite and SharedPreferences</td><td>No verified sharing</td><td>Category deletion, clear app data, or account deletion</td></tr>
+          <tr><td>Name and email</td><td>Local account profile and authentication</td><td>SharedPreferences on device</td><td>No verified transmission</td><td>Delete account</td></tr>
+          <tr><td>Password verification data</td><td>Local sign-in verification</td><td>Random salt and PBKDF2-HMAC-SHA256 hash in SharedPreferences</td><td>No verified transmission</td><td>Delete account</td></tr>
+          <tr><td>Profile photo reference</td><td>Optional profile avatar</td><td>Local file path or profile reference</td><td>No verified upload; network photo URL is supported conditionally if Firebase is enabled</td><td>Remove photo or delete account</td></tr>
+          <tr><td>Reminder and notification history</td><td>Scheduling, alarm delivery, and in-app alert history</td><td>Local SQLite and Android notification services</td><td>No verified sharing</td><td>Delete account or clear app data</td></tr>
+          <tr><td>Backup JSON</td><td>User-controlled export and restore</td><td>Generated in memory and copied to clipboard</td><td>Only through an app or destination selected by the user</td><td>User deletes the external copy</td></tr>
+        </tbody></table></div></section>
+        <section><h2>Third-party SDK information</h2><p><strong>Verified:</strong> Flutter, Drift, SQLite, SharedPreferences, image_picker, flutter_local_notifications, timezone, and local Android services are used in source. Firebase core and Firebase authentication packages are present, but current source does not initialize Firebase and no Google Services configuration is present.</p><p><strong>Not verified:</strong> analytics, advertising, crash reporting, cloud sync, and cloud storage.</p></section>
+        <section><h2>Security practices</h2><p>Local account passwords use a 16-byte random salt and PBKDF2-HMAC-SHA256 for verification. DueMate's source does not claim complete database encryption or end-to-end encryption. Android app sandboxing and device security apply at the operating-system level.</p></section>
+        <section><h2>Deletion options</h2><p>Users can delete tasks and categories, remove profile photos, export data, clear app data, or use Delete Account. Account deletion does not control an external copy of exported JSON. No remote deletion process is verified for the current offline/local implementation.</p></section>
+        <section><h2>Developer confirmation required</h2><p>Before Play submission, the developer must confirm: exact release dependency versions, whether Firebase is configured, whether any network permissions are merged into the final AAB, support email, Play data collection status, data encryption, and cloud retention or deletion behavior.</p></section>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="container"><div class="footer-grid"><div><a class="brand" href="index.html"><img src="assets/logo.png" alt="">DueMate</a></div><div><h3>Resources</h3><div class="footer-links"><a href="privacy-policy.html">Privacy</a><a href="support.html">Support</a></div></div><div><h3>Legal</h3><div class="footer-links"><a href="account-deletion.html">Account Deletion</a><a href="terms-of-service.html">Terms</a></div></div></div><div class="footer-bottom">© <span data-year></span> DueMate.</div></div></footer>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -65,9 +65,9 @@ class UserSettings extends Equatable {
 
   /// Resolves the string [defaultAlarmType] to the corresponding [AlarmType].
   AlarmType get resolvedDefaultAlarmType => AlarmType.values.firstWhere(
-        (t) => t.name == defaultAlarmType,
-        orElse: () => AlarmType.standard,
-      );
+    (t) => t.name == defaultAlarmType,
+    orElse: () => AlarmType.standard,
+  );
 
   /// Resolves the string [defaultSound] to the corresponding [NotificationSound].
   NotificationSound get resolvedDefaultSound =>

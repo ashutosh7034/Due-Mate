@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -86,25 +87,31 @@ class _NotificationSettingsScreenState
             _PermissionBanner(
               status: permission,
               onEnable: _requestPermissions,
+              onEnableExactAlarms: _requestExactAlarms,
               onOpenSettings: () =>
                   ref.read(notificationServiceProvider).openSystemSettings(),
             ),
           const SizedBox(height: Spacing.sm),
 
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.troubleshoot_rounded, color: scheme.primary),
-            title: Text('Notification Diagnostics', style: AppTextStyles.body),
-            subtitle: Text(
-              'Inspect Android channels, test delivery, and verify alarms.',
-              style: AppTextStyles.caption.copyWith(
-                color: scheme.onSurfaceVariant,
+          if (kDebugMode) ...[
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.troubleshoot_rounded, color: scheme.primary),
+              title: Text(
+                'Notification Diagnostics',
+                style: AppTextStyles.body,
               ),
+              subtitle: Text(
+                'Inspect Android channels, test delivery, and verify alarms.',
+                style: AppTextStyles.caption.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => NotificationDiagnosticsScreen.open(context),
             ),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => NotificationDiagnosticsScreen.open(context),
-          ),
-          const Divider(),
+            const Divider(),
+          ],
 
           SwitchListTile(
             value: effectiveEnabled,
@@ -380,6 +387,13 @@ class _NotificationSettingsScreenState
     await _refreshPermission();
   }
 
+  Future<void> _requestExactAlarms() async {
+    await ref
+        .read(notificationServiceProvider)
+        .requestPermissions(requestExactAlarms: true);
+    await _refreshPermission();
+  }
+
   /// Applies the daily-summary preference through the reminder service so the
   /// scheduling logic lives in exactly one place.
   Future<void> _applyDailySummary() async {
@@ -392,17 +406,19 @@ class _PermissionBanner extends StatelessWidget {
   const _PermissionBanner({
     required this.status,
     required this.onEnable,
+    required this.onEnableExactAlarms,
     required this.onOpenSettings,
   });
 
   final NotificationPermissionStatus status;
   final VoidCallback onEnable;
+  final VoidCallback onEnableExactAlarms;
   final VoidCallback onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    if (status.notificationsGranted) {
+    if (status.notificationsGranted && status.exactAlarmsGranted) {
       return Container(
         padding: const EdgeInsets.all(Spacing.lg),
         decoration: BoxDecoration(
@@ -419,11 +435,58 @@ class _PermissionBanner extends StatelessWidget {
             const SizedBox(width: Spacing.sm),
             Expanded(
               child: Text(
-                'Notifications are enabled.',
+                'Notifications and exact alarms are enabled.',
                 style: AppTextStyles.bodySmall.copyWith(
                   color: scheme.onSecondaryContainer,
                 ),
               ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (status.notificationsGranted && !status.exactAlarmsGranted) {
+      return Container(
+        padding: const EdgeInsets.all(Spacing.lg),
+        decoration: BoxDecoration(
+          color: scheme.tertiaryContainer,
+          borderRadius: AppRadius.mdAll,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.alarm_off_rounded,
+                  size: 20,
+                  color: scheme.onTertiaryContainer,
+                ),
+                const SizedBox(width: Spacing.sm),
+                Expanded(
+                  child: Text(
+                    'Exact alarms are restricted',
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: scheme.onTertiaryContainer,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Spacing.xs),
+            Text(
+              'Notifications are enabled, but Android may delay reminders '
+              'unless exact alarm access is allowed.',
+              style: AppTextStyles.caption.copyWith(
+                color: scheme.onTertiaryContainer,
+              ),
+            ),
+            const SizedBox(height: Spacing.sm),
+            FilledButton.tonal(
+              onPressed: onEnableExactAlarms,
+              child: const Text('Allow exact alarms'),
             ),
           ],
         ),

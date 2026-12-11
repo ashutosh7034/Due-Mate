@@ -145,8 +145,9 @@ class CategoriesScreen extends ConsumerWidget {
     }
 
     // taskCount > 0: safe task reassignment dialog
-    final otherCategories =
-        allCategories.where((c) => c.id != category.id).toList();
+    final otherCategories = allCategories
+        .where((c) => c.id != category.id)
+        .toList();
     Category? initialTarget = otherCategories
         .where((c) => c.name.toLowerCase() == 'other')
         .firstOrNull;
@@ -202,30 +203,30 @@ class CategoriesScreen extends ConsumerWidget {
                               ),
                             ),
                             items: otherCategories
-                                .map((c) => DropdownMenuItem(
-                                      value: c.id,
-                                      child: Row(
-                                        children: [
-                                          Icon(c.icon,
-                                              size: 16, color: c.color),
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                            child: Text(
-                                              c.name,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
+                                .map(
+                                  (c) => DropdownMenuItem(
+                                    value: c.id,
+                                    child: Row(
+                                      children: [
+                                        Icon(c.icon, size: 16, color: c.color),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            c.name,
+                                            overflow: TextOverflow.ellipsis,
                                           ),
-                                        ],
-                                      ),
-                                    ))
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                )
                                 .toList(),
                             onChanged: (val) =>
                                 setDialogState(() => selectedTargetId = val),
                           ),
                         ),
                       const RadioListTile<bool>(
-                        title:
-                            Text('Remove category (leave uncategorized)'),
+                        title: Text('Remove category (leave uncategorized)'),
                         value: true,
                         contentPadding: EdgeInsets.zero,
                       ),

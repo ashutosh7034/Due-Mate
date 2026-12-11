@@ -765,7 +765,9 @@ class _SortFilterSheetState extends ConsumerState<_SortFilterSheet> {
   }
 
   void _apply() {
-    ref.read(taskListQueryProvider.notifier).applyFilters(
+    ref
+        .read(taskListQueryProvider.notifier)
+        .applyFilters(
           sort: _stagedSort,
           categoryId: _stagedCategoryId,
           priorities: _stagedPriorities,
@@ -902,8 +904,9 @@ class _SortFilterSheetState extends ConsumerState<_SortFilterSheet> {
                           for (final priority in Priority.values) ...[
                             Builder(
                               builder: (context) {
-                                final isSelected =
-                                    _stagedPriorities.contains(priority);
+                                final isSelected = _stagedPriorities.contains(
+                                  priority,
+                                );
                                 final color = _priorityColor(priority);
                                 return FilterChip(
                                   avatar: Icon(
@@ -999,8 +1002,9 @@ class _SortFilterSheetState extends ConsumerState<_SortFilterSheet> {
                               ),
                               onSelected: (selected) {
                                 setState(() {
-                                  _stagedCategoryId =
-                                      selected ? category.id : null;
+                                  _stagedCategoryId = selected
+                                      ? category.id
+                                      : null;
                                 });
                               },
                             ),

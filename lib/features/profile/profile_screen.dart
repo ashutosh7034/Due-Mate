@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -9,6 +10,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/theme/spacing.dart';
 import '../../models/user_settings.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/core_providers.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/task_providers.dart';
 import 'about_screen.dart';
@@ -90,12 +92,13 @@ class ProfileScreen extends ConsumerWidget {
                     : 'Reminders are off',
                 onTap: () => NotificationSettingsScreen.open(context),
               ),
-              _SettingsTile(
-                icon: Icons.troubleshoot_rounded,
-                title: 'Notification Diagnostics',
-                subtitle: 'Test sound, vibration & alarms',
-                onTap: () => NotificationDiagnosticsScreen.open(context),
-              ),
+              if (kDebugMode)
+                _SettingsTile(
+                  icon: Icons.troubleshoot_rounded,
+                  title: 'Notification Diagnostics',
+                  subtitle: 'Test sound, vibration & alarms',
+                  onTap: () => NotificationDiagnosticsScreen.open(context),
+                ),
               _SettingsTile(
                 icon: Icons.category_outlined,
                 title: 'Categories',
@@ -169,6 +172,24 @@ class ProfileScreen extends ConsumerWidget {
                     await ref.read(authServiceProvider).signOut();
                   }
                 },
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.delete_forever_outlined,
+                  color: Colors.redAccent,
+                  size: 22,
+                ),
+                title: const Text(
+                  'Delete Account',
+                  style: TextStyle(
+                    color: Colors.redAccent,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: const Text(
+                  'Permanently delete your account and local task data',
+                ),
+                onTap: () => _deleteAccount(context, ref),
               ),
             ],
           ),
@@ -270,10 +291,7 @@ class ProfileScreen extends ConsumerWidget {
                   children: [
                     Icon(Icons.account_circle_outlined, color: scheme.primary),
                     const SizedBox(width: Spacing.sm),
-                    Text(
-                      'Profile Photo',
-                      style: AppTextStyles.title,
-                    ),
+                    Text('Profile Photo', style: AppTextStyles.title),
                   ],
                 ),
               ),
@@ -285,8 +303,10 @@ class ProfileScreen extends ConsumerWidget {
               ),
               if (currentPhoto != null && currentPhoto.isNotEmpty)
                 ListTile(
-                  leading:
-                      Icon(Icons.delete_outline_rounded, color: scheme.error),
+                  leading: Icon(
+                    Icons.delete_outline_rounded,
+                    color: scheme.error,
+                  ),
                   title: Text(
                     'Remove photo',
                     style: TextStyle(color: scheme.error),
@@ -343,18 +363,14 @@ class ProfileScreen extends ConsumerWidget {
         context: context,
         builder: (ctx) => AlertDialog(
           title: const Text('Remove profile photo?'),
-          content: const Text(
-            'Your avatar will revert to your name initial.',
-          ),
+          content: const Text('Your avatar will revert to your name initial.'),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
               child: const Text('Cancel'),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: scheme.error,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: scheme.error),
               onPressed: () => Navigator.of(ctx).pop(true),
               child: const Text('Remove'),
             ),
@@ -373,9 +389,7 @@ class ProfileScreen extends ConsumerWidget {
             );
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(result.error ?? 'Failed to remove photo'),
-              ),
+              SnackBar(content: Text(result.error ?? 'Failed to remove photo')),
             );
           }
         }
@@ -388,6 +402,43 @@ class ProfileScreen extends ConsumerWidget {
     ThemeMode.light => 'Light',
     ThemeMode.dark => 'Dark',
   };
+
+  Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
+    final scheme = Theme.of(context).colorScheme;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Account?'),
+        content: const Text(
+          'This will permanently delete your account credentials and remove all '
+          'tasks, reminders, and notifications stored on this device. This action '
+          'cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: scheme.error),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete Account'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    await ref.read(notificationServiceProvider).cancelAll();
+    await ref.read(databaseProvider).clearAllData();
+    final result = await ref.read(authServiceProvider).deleteAccount();
+    if (!context.mounted) return;
+    if (!result.isSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result.error ?? 'Failed to delete account.')),
+      );
+    }
+  }
 }
 
 class _UserHeader extends StatelessWidget {

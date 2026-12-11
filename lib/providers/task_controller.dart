@@ -34,16 +34,16 @@ class TaskDraft {
     this.customNotificationBody,
     NotificationSound? soundChoice,
     NotificationVibration? vibrationChoice,
-  })  : alarmType = alarmType ?? AlarmType.standard,
-        hasExplicitAlarmType = alarmType != null,
-        repeatUntilCompleted = repeatUntilCompleted ?? false,
-        hasExplicitRepeatUntilCompleted = repeatUntilCompleted != null,
-        repeatIntervalMinutes = repeatIntervalMinutes ?? 15,
-        hasExplicitRepeatIntervalMinutes = repeatIntervalMinutes != null,
-        soundChoice = soundChoice ?? NotificationSound.systemDefault,
-        hasExplicitSoundChoice = soundChoice != null,
-        vibrationChoice = vibrationChoice ?? NotificationVibration.standard,
-        hasExplicitVibrationChoice = vibrationChoice != null;
+  }) : alarmType = alarmType ?? AlarmType.standard,
+       hasExplicitAlarmType = alarmType != null,
+       repeatUntilCompleted = repeatUntilCompleted ?? false,
+       hasExplicitRepeatUntilCompleted = repeatUntilCompleted != null,
+       repeatIntervalMinutes = repeatIntervalMinutes ?? 15,
+       hasExplicitRepeatIntervalMinutes = repeatIntervalMinutes != null,
+       soundChoice = soundChoice ?? NotificationSound.systemDefault,
+       hasExplicitSoundChoice = soundChoice != null,
+       vibrationChoice = vibrationChoice ?? NotificationVibration.standard,
+       hasExplicitVibrationChoice = vibrationChoice != null;
 
   String title;
   String description;
@@ -220,10 +220,10 @@ class TaskController {
         : settings.defaultRepeatUntilCompleted;
     final effectiveRepeatIntervalMinutes =
         draft.hasExplicitRepeatIntervalMinutes
-            ? draft.repeatIntervalMinutes
-            : (effectiveRepeatUntilCompleted
-                ? settings.defaultRepeatIntervalMinutes
-                : draft.repeatIntervalMinutes);
+        ? draft.repeatIntervalMinutes
+        : (effectiveRepeatUntilCompleted
+              ? settings.defaultRepeatIntervalMinutes
+              : draft.repeatIntervalMinutes);
     final effectiveSoundChoice = draft.hasExplicitSoundChoice
         ? draft.soundChoice
         : settings.resolvedDefaultSound;
@@ -270,12 +270,16 @@ class TaskController {
       );
       return const TaskSaveResult.success();
     } catch (e, s) {
-      debugPrint('createTask failed for ${task.id}: $e\n$s');
+      if (kDebugMode) {
+        debugPrint('createTask failed for ${task.id}: $e\n$s');
+      }
       if (inserted) {
         try {
           await taskRepo.delete(id);
         } catch (cleanupError) {
-          debugPrint('Failed to rollback task $id: $cleanupError');
+          if (kDebugMode) {
+            debugPrint('Failed to rollback task $id: $cleanupError');
+          }
         }
       }
       return const TaskSaveResult.failure(
@@ -324,7 +328,9 @@ class TaskController {
           );
       return const TaskSaveResult.success();
     } catch (e, s) {
-      debugPrint('updateTask failed for ${original.id}: $e\n$s');
+      if (kDebugMode) {
+        debugPrint('updateTask failed for ${original.id}: $e\n$s');
+      }
       return const TaskSaveResult.failure(
         'Could not update the task. Please try again.',
       );
@@ -691,7 +697,9 @@ class TaskController {
       updatedAt: now,
     );
     await repo.insert(newTask);
-    final stored = await _ref.read(reminderRepositoryProvider).getForTask(completed.id);
+    final stored = await _ref
+        .read(reminderRepositoryProvider)
+        .getForTask(completed.id);
     final specs = stored
         .where((r) => r.kind != ReminderKind.overdue)
         .map(
@@ -702,10 +710,9 @@ class TaskController {
           ),
         )
         .toList();
-    await _ref.read(reminderServiceProvider).syncTask(
-      task: newTask,
-      specs: _normaliseSpecs(specs, next),
-    );
+    await _ref
+        .read(reminderServiceProvider)
+        .syncTask(task: newTask, specs: _normaliseSpecs(specs, next));
   }
 
   String? _nullable(String? value) {

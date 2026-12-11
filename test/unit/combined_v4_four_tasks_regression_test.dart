@@ -54,7 +54,9 @@ void main() {
 
   group('TASK 1 — Quick Add Deadline Editing (Tests A - H)', () {
     // Test A: Select Today -> Expected: Today at 11:59 PM.
-    testWidgets('Test A: Select Today yields Today at 11:59 PM', (tester) async {
+    testWidgets('Test A: Select Today yields Today at 11:59 PM', (
+      tester,
+    ) async {
       configureViewport(tester);
       await tester.pumpWidget(createHost(const QuickAddSheet()));
       await tester.pumpAndSettle();
@@ -65,13 +67,18 @@ void main() {
       await tester.tap(find.text('Today'));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('quick_add_deadline_preview')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('quick_add_deadline_preview')),
+        findsOneWidget,
+      );
       expect(find.textContaining('11:59 PM'), findsOneWidget);
       await teardownWidget(tester);
     });
 
     // Test B: Select Tomorrow -> Expected: Tomorrow at 11:59 PM.
-    testWidgets('Test B: Select Tomorrow yields Tomorrow at 11:59 PM', (tester) async {
+    testWidgets('Test B: Select Tomorrow yields Tomorrow at 11:59 PM', (
+      tester,
+    ) async {
       configureViewport(tester);
       await tester.pumpWidget(createHost(const QuickAddSheet()));
       await tester.pumpAndSettle();
@@ -87,23 +94,28 @@ void main() {
     });
 
     // Test C: Select 1 week later -> Expected: Seven calendar days later at 11:59 PM.
-    testWidgets('Test C: Select 1 week later yields 7 calendar days later at 11:59 PM', (tester) async {
-      configureViewport(tester);
-      await tester.pumpWidget(createHost(const QuickAddSheet()));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'Test C: Select 1 week later yields 7 calendar days later at 11:59 PM',
+      (tester) async {
+        configureViewport(tester);
+        await tester.pumpWidget(createHost(const QuickAddSheet()));
+        await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextField), 'Submit project');
-      await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'Submit project');
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('1 week later'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('1 week later'));
+        await tester.pumpAndSettle();
 
-      expect(find.textContaining('11:59 PM'), findsOneWidget);
-      await teardownWidget(tester);
-    });
+        expect(find.textContaining('11:59 PM'), findsOneWidget);
+        await teardownWidget(tester);
+      },
+    );
 
     // Test D: Select No deadline -> Expected: No due date and no automatically assigned due time.
-    testWidgets('Test D: Select No deadline yields no due date', (tester) async {
+    testWidgets('Test D: Select No deadline yields no due date', (
+      tester,
+    ) async {
       configureViewport(tester);
       await tester.pumpWidget(createHost(const QuickAddSheet()));
       await tester.pumpAndSettle();
@@ -120,7 +132,9 @@ void main() {
     });
 
     // Test E: Manually change the time -> Expected: Preview updates and selected time persists.
-    testWidgets('Test E: Manually change date/time updates preview', (tester) async {
+    testWidgets('Test E: Manually change date/time updates preview', (
+      tester,
+    ) async {
       configureViewport(tester);
       await tester.pumpWidget(createHost(const QuickAddSheet()));
       await tester.pumpAndSettle();
@@ -132,7 +146,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap deadline preview
-      await tester.tap(find.byKey(const ValueKey('quick_add_deadline_preview')));
+      await tester.tap(
+        find.byKey(const ValueKey('quick_add_deadline_preview')),
+      );
       await tester.pumpAndSettle();
 
       // Date picker OK
@@ -145,17 +161,25 @@ void main() {
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('quick_add_deadline_preview')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('quick_add_deadline_preview')),
+        findsOneWidget,
+      );
       await teardownWidget(tester);
     });
 
     // Test F: Open More options preserves the selected date/time.
-    testWidgets('Test F: More options preserves selected date/time', (tester) async {
+    testWidgets('Test F: More options preserves selected date/time', (
+      tester,
+    ) async {
       configureViewport(tester);
       await tester.pumpWidget(createHost(const QuickAddSheet()));
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextField), 'Submit assignment tomorrow at 5 PM');
+      await tester.enterText(
+        find.byType(TextField),
+        'Submit assignment tomorrow at 5 PM',
+      );
       await tester.pumpAndSettle();
 
       expect(find.textContaining('5:00 PM'), findsOneWidget);
@@ -164,25 +188,36 @@ void main() {
     });
 
     // Test G: Enter explicit time such as 7 PM -> Not overwritten by 11:59 PM default.
-    test('Test G: Explicit parsed time 7 PM is preserved over 11:59 PM default', () {
-      final parsed = QuickAddParser.parse('Team sync tomorrow at 7 PM');
-      expect(parsed.matchedTime, isTrue);
-      expect(parsed.deadline, isNotNull);
-      expect(parsed.deadline!.hour, 19);
-      expect(parsed.deadline!.minute, 0);
-    });
+    test(
+      'Test G: Explicit parsed time 7 PM is preserved over 11:59 PM default',
+      () {
+        final parsed = QuickAddParser.parse('Team sync tomorrow at 7 PM');
+        expect(parsed.matchedTime, isTrue);
+        expect(parsed.deadline, isNotNull);
+        expect(parsed.deadline!.hour, 19);
+        expect(parsed.deadline!.minute, 0);
+      },
+    );
 
     // Test H: Month-end, year-end, and leap-year calendar calculations.
     test('Test H: Calendar date calculations handle leap years and month ends safely', () {
       // Leap year Feb 28 -> Feb 29
       final leapFeb28 = DateTime(2024, 2, 28);
-      final nextDay = DateTime(leapFeb28.year, leapFeb28.month, leapFeb28.day + 1);
+      final nextDay = DateTime(
+        leapFeb28.year,
+        leapFeb28.month,
+        leapFeb28.day + 1,
+      );
       expect(nextDay.month, 2);
       expect(nextDay.day, 29);
 
       // Non-leap year Feb 28 -> March 1
       final nonLeapFeb28 = DateTime(2025, 2, 28);
-      final nonLeapNextDay = DateTime(nonLeapFeb28.year, nonLeapFeb28.month, nonLeapFeb28.day + 1);
+      final nonLeapNextDay = DateTime(
+        nonLeapFeb28.year,
+        nonLeapFeb28.month,
+        nonLeapFeb28.day + 1,
+      );
       expect(nonLeapNextDay.month, 3);
       expect(nonLeapNextDay.day, 1);
 
@@ -203,7 +238,9 @@ void main() {
 
   group('TASK 2 — Category CRUD (Tests I - N)', () {
     // Test I: Create a category -> Expected: Category appears and persists.
-    testWidgets('Test I: Create a category persists and displays', (tester) async {
+    testWidgets('Test I: Create a category persists and displays', (
+      tester,
+    ) async {
       configureViewport(tester);
       await tester.pumpWidget(createHost(const CategoriesScreen()));
       await settle(tester);
@@ -224,7 +261,9 @@ void main() {
     });
 
     // Test J: Edit a category name -> Expected: New name appears consistently.
-    testWidgets('Test J: Edit category name updates consistently', (tester) async {
+    testWidgets('Test J: Edit category name updates consistently', (
+      tester,
+    ) async {
       configureViewport(tester);
       final cat = Category(
         id: 'cat-custom-1',
@@ -272,7 +311,10 @@ void main() {
       );
       await harness.categories.upsert(cat);
 
-      final updated = cat.copyWith(color: const Color(0xFFC0453F), iconKey: 'code');
+      final updated = cat.copyWith(
+        color: const Color(0xFFC0453F),
+        iconKey: 'code',
+      );
       await harness.categories.upsert(updated);
 
       final retrieved = await harness.categories.getById('cat-custom-2');
@@ -281,7 +323,9 @@ void main() {
     });
 
     // Test L: Delete category without tasks -> Expected: Deletion succeeds.
-    testWidgets('Test L: Delete category without tasks succeeds', (tester) async {
+    testWidgets('Test L: Delete category without tasks succeeds', (
+      tester,
+    ) async {
       configureViewport(tester);
       final cat = Category(
         id: 'cat-empty-del',
@@ -314,7 +358,9 @@ void main() {
     });
 
     // Test M: Delete category with tasks -> Tasks remain intact and are safely reassigned.
-    testWidgets('Test M: Delete category with tasks reassigns tasks safely', (tester) async {
+    testWidgets('Test M: Delete category with tasks reassigns tasks safely', (
+      tester,
+    ) async {
       final cat = Category(
         id: 'cat-with-tasks',
         name: 'Club Activities',
@@ -396,38 +442,44 @@ void main() {
 
   group('TASK 3 — Profile Photo Upload & Management (Tests O - T)', () {
     // Test O: Select an image updates user photoUrl
-    test('Test O: Profile photo path updates successfully on user profile', () async {
-      final user = AuthUser(
-        id: 'user-1',
-        email: 'test@duemate.app',
-        fullName: 'Ashutosh Pandey',
-        createdAt: DateTime.now(),
-      );
-      expect(user.photoUrl, isNull);
+    test(
+      'Test O: Profile photo path updates successfully on user profile',
+      () async {
+        final user = AuthUser(
+          id: 'user-1',
+          email: 'test@duemate.app',
+          fullName: 'Ashutosh Pandey',
+          createdAt: DateTime.now(),
+        );
+        expect(user.photoUrl, isNull);
 
-      final updated = user.copyWith(photoUrl: '/storage/avatar.jpg');
-      expect(updated.photoUrl, '/storage/avatar.jpg');
-      expect(updated.fullName, 'Ashutosh Pandey');
-    });
+        final updated = user.copyWith(photoUrl: '/storage/avatar.jpg');
+        expect(updated.photoUrl, '/storage/avatar.jpg');
+        expect(updated.fullName, 'Ashutosh Pandey');
+      },
+    );
 
     // Test P: Restart or recreate the app -> Persisted photo loads
-    test('Test P: AuthUser JSON serialization roundtrip preserves photoUrl', () {
-      final user = AuthUser(
-        id: 'user-persist-1',
-        email: 'persist@duemate.app',
-        fullName: 'Jane Doe',
-        createdAt: DateTime.parse('2026-10-22T10:00:00.000Z'),
-        photoUrl: 'https://example.com/photo.png',
-      );
+    test(
+      'Test P: AuthUser JSON serialization roundtrip preserves photoUrl',
+      () {
+        final user = AuthUser(
+          id: 'user-persist-1',
+          email: 'persist@duemate.app',
+          fullName: 'Jane Doe',
+          createdAt: DateTime.parse('2026-10-22T10:00:00.000Z'),
+          photoUrl: 'https://example.com/photo.png',
+        );
 
-      final json = user.toJson();
-      expect(json['photoUrl'], 'https://example.com/photo.png');
+        final json = user.toJson();
+        expect(json['photoUrl'], 'https://example.com/photo.png');
 
-      final revived = AuthUser.fromJson(json);
-      expect(revived.id, user.id);
-      expect(revived.fullName, user.fullName);
-      expect(revived.photoUrl, 'https://example.com/photo.png');
-    });
+        final revived = AuthUser.fromJson(json);
+        expect(revived.id, user.id);
+        expect(revived.fullName, user.fullName);
+        expect(revived.photoUrl, 'https://example.com/photo.png');
+      },
+    );
 
     // Test Q: Replace the photo -> New photo appears
     test('Test Q: Replacing photo replaces the URL cleanly', () {
@@ -470,13 +522,17 @@ void main() {
       );
 
       final String? pickedResult = null as String?;
-      final result = pickedResult != null ? user.copyWith(photoUrl: pickedResult) : user;
+      final result = pickedResult != null
+          ? user.copyWith(photoUrl: pickedResult)
+          : user;
       expect(result.photoUrl, '/avatars/keep_me.jpg');
     });
 
     // Test T: Persistence or update failure does not corrupt user
     test('Test T: AuthResult failure returns descriptive error and leaves profile intact', () {
-      final failure = const AuthResult.failure('Image upload failed. Please try again.');
+      final failure = const AuthResult.failure(
+        'Image upload failed. Please try again.',
+      );
       expect(failure.isSuccess, isFalse);
       expect(failure.error, contains('Image upload failed'));
       expect(failure.user, isNull);
@@ -485,7 +541,9 @@ void main() {
 
   group('TASK 4 — Redesigned Tasks Filter Bottom Sheet (Tests U - Z)', () {
     // Test U: Priority selector displays and can be selected
-    testWidgets('Test U: Priority chips render with distinct states', (tester) async {
+    testWidgets('Test U: Priority chips render with distinct states', (
+      tester,
+    ) async {
       configureViewport(tester);
       await tester.pumpWidget(createHost(const TasksScreen()));
       await settle(tester);
@@ -513,27 +571,30 @@ void main() {
     });
 
     // Test V: Category selector highlights and filters
-    testWidgets('Test V: Category selector supports selecting specific category', (tester) async {
-      configureViewport(tester);
-      await tester.pumpWidget(createHost(const TasksScreen()));
-      await settle(tester);
+    testWidgets(
+      'Test V: Category selector supports selecting specific category',
+      (tester) async {
+        configureViewport(tester);
+        await tester.pumpWidget(createHost(const TasksScreen()));
+        await settle(tester);
 
-      await tester.tap(find.byTooltip('Sort & filter'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Sort & filter'));
+        await tester.pumpAndSettle();
 
-      expect(find.widgetWithText(ChoiceChip, 'All'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'College'), findsOneWidget);
+        expect(find.widgetWithText(ChoiceChip, 'All'), findsOneWidget);
+        expect(find.widgetWithText(ChoiceChip, 'College'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'College'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(ChoiceChip, 'College'));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Apply filters'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'Apply filters'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Filters'), findsNothing);
+        expect(find.text('Filters'), findsNothing);
 
-      await teardownWidget(tester);
-    });
+        await teardownWidget(tester);
+      },
+    );
 
     // Test W: Combined priority and category returns correct intersection
     test('Test W: TaskFilter combined priority and category logic', () {
@@ -580,7 +641,11 @@ void main() {
 
       final list = [t1, t2, t3];
       // Filter for College AND Urgent
-      final filtered = list.where((t) => t.categoryId == 'college' && t.priority == Priority.urgent).toList();
+      final filtered = list
+          .where(
+            (t) => t.categoryId == 'college' && t.priority == Priority.urgent,
+          )
+          .toList();
       expect(filtered.length, 1);
       expect(filtered.first.id, 't-1');
     });
@@ -609,61 +674,70 @@ void main() {
     });
 
     // Test Y: Apply filters applies changes and closes sheet
-    testWidgets('Test Y: Apply filters applies staged filter and dismisses modal', (tester) async {
-      configureViewport(tester);
-      await tester.pumpWidget(createHost(const TasksScreen()));
-      await settle(tester);
+    testWidgets(
+      'Test Y: Apply filters applies staged filter and dismisses modal',
+      (tester) async {
+        configureViewport(tester);
+        await tester.pumpWidget(createHost(const TasksScreen()));
+        await settle(tester);
 
-      await tester.tap(find.byTooltip('Sort & filter'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Sort & filter'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Filters'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Apply filters'));
-      await tester.pumpAndSettle();
+        expect(find.text('Filters'), findsOneWidget);
+        await tester.tap(find.widgetWithText(FilledButton, 'Apply filters'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Filters'), findsNothing);
+        expect(find.text('Filters'), findsNothing);
 
-      await teardownWidget(tester);
-    });
+        await teardownWidget(tester);
+      },
+    );
 
     // Test Z: Dynamically created categories render with no overflow on narrow screen
-    testWidgets('Test Z: Dynamic categories render cleanly on narrow viewport', (tester) async {
-      // Simulate narrow 320px screen
-      tester.view.physicalSize = const Size(320 * 2.0, 640 * 2.0);
-      tester.view.devicePixelRatio = 2.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+    testWidgets(
+      'Test Z: Dynamic categories render cleanly on narrow viewport',
+      (tester) async {
+        // Simulate narrow 320px screen
+        tester.view.physicalSize = const Size(320 * 2.0, 640 * 2.0);
+        tester.view.devicePixelRatio = 2.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      // Add 3 dynamic custom categories
-      for (var i = 1; i <= 3; i++) {
-        await harness.categories.upsert(
-          Category(
-            id: 'dyn-cat-$i',
-            name: 'Dynamic Team Project $i',
-            iconKey: 'code',
-            color: const Color(0xFF7A5BA6),
-            isDefault: false,
-            sortOrder: 50 + i,
-            createdAt: DateTime.now(),
-          ),
+        // Add 3 dynamic custom categories
+        for (var i = 1; i <= 3; i++) {
+          await harness.categories.upsert(
+            Category(
+              id: 'dyn-cat-$i',
+              name: 'Dynamic Team Project $i',
+              iconKey: 'code',
+              color: const Color(0xFF7A5BA6),
+              isDefault: false,
+              sortOrder: 50 + i,
+              createdAt: DateTime.now(),
+            ),
+          );
+        }
+
+        await tester.pumpWidget(createHost(const TasksScreen()));
+        await settle(tester);
+
+        await tester.tap(find.byTooltip('Sort & filter'));
+        await settle(tester);
+
+        // Header, Categories, and Action buttons must be present without flutter overflow error
+        expect(find.text('Filters'), findsOneWidget);
+        expect(find.widgetWithText(OutlinedButton, 'Reset'), findsOneWidget);
+        expect(
+          find.widgetWithText(FilledButton, 'Apply filters'),
+          findsOneWidget,
         );
-      }
+        expect(tester.takeException(), isNull);
 
-      await tester.pumpWidget(createHost(const TasksScreen()));
-      await settle(tester);
-
-      await tester.tap(find.byTooltip('Sort & filter'));
-      await settle(tester);
-
-      // Header, Categories, and Action buttons must be present without flutter overflow error
-      expect(find.text('Filters'), findsOneWidget);
-      expect(find.widgetWithText(OutlinedButton, 'Reset'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Apply filters'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-
-      await teardownWidget(tester);
-    });
+        await teardownWidget(tester);
+      },
+    );
   });
 }

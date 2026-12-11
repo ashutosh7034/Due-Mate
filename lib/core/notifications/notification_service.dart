@@ -542,8 +542,9 @@ class NotificationService {
   }
 
   /// Sends an immediate test notification with sound and vibration configured.
+  /// Restricted to debug builds only.
   Future<bool> sendTestNotification() async {
-    if (!_supported) return false;
+    if (!kDebugMode || !_supported) return false;
     try {
       await showNow(
         notificationId: 999999,

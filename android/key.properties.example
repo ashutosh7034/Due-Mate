@@ -1,0 +1,8 @@
+# Template for Android release signing configuration
+# Copy this file to android/key.properties and replace with your actual keystore credentials.
+# DO NOT COMMIT THE ACTUAL key.properties FILE TO VERSION CONTROL.
+storePassword=YOUR_KEYSTORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=duemate_upload
+storeFile=duemate-upload.jks
+

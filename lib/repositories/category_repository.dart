@@ -47,7 +47,10 @@ class CategoryRepository {
         .insertOnConflictUpdate(Mappers.categoryToCompanion(category));
   }
 
-  Future<void> reassignTasks(String fromCategoryId, String? toCategoryId) async {
+  Future<void> reassignTasks(
+    String fromCategoryId,
+    String? toCategoryId,
+  ) async {
     await (_db.update(_db.tasks)
           ..where((t) => t.categoryId.equals(fromCategoryId)))
         .write(TasksCompanion(categoryId: Value(toCategoryId)));

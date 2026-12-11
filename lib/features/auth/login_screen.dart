@@ -245,14 +245,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     },
                   ),
 
-                  // Forgot Password
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: _showForgotPasswordDialog,
-                      child: const Text('Forgot Password?'),
+                  // Forgot Password (only shown when cloud auth is active)
+                  if (ref.read(authServiceProvider).isCloudAuthEnabled)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: _showForgotPasswordDialog,
+                        child: const Text('Forgot Password?'),
+                      ),
                     ),
-                  ),
                   const SizedBox(height: Spacing.md),
 
                   // Login Button

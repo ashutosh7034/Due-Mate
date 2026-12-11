@@ -199,7 +199,9 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
 
     final target = DateTime(d.year, d.month, d.day);
     if (target.isAtSameMomentAs(today)) return QuickDeadlineShortcut.today;
-    if (target.isAtSameMomentAs(tomorrow)) return QuickDeadlineShortcut.tomorrow;
+    if (target.isAtSameMomentAs(tomorrow)) {
+      return QuickDeadlineShortcut.tomorrow;
+    }
     if (target.isAtSameMomentAs(oneWeek)) {
       return QuickDeadlineShortcut.oneWeekLater;
     }
@@ -213,14 +215,14 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
 
     final parsed = _parsed ?? QuickAddParser.parse(text);
     final effectiveDeadline = _getEffectiveDeadline();
-    final effectiveTitle =
-        parsed.title.trim().isNotEmpty ? parsed.title.trim() : text;
+    final effectiveTitle = parsed.title.trim().isNotEmpty
+        ? parsed.title.trim()
+        : text;
 
     setState(() => _saving = true);
 
     try {
-      final settings =
-          ref.read(settingsProvider).value ?? const UserSettings();
+      final settings = ref.read(settingsProvider).value ?? const UserSettings();
       final draft = TaskDraft(
         title: effectiveTitle,
         deadline: effectiveDeadline,
@@ -231,15 +233,13 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         soundChoice: settings.resolvedDefaultSound,
         vibrationChoice: settings.resolvedDefaultVibration,
       );
-      final result =
-          await ref.read(taskControllerProvider).createTask(draft);
+      final result = await ref.read(taskControllerProvider).createTask(draft);
 
       if (!mounted) return;
       if (result.isSuccess) {
         Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Task added')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Task added')));
       } else {
         setState(() => _saving = false);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -261,10 +261,9 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     final text = _controller.text.trim();
     final parsed = text.isEmpty ? null : QuickAddParser.parse(text);
     final effectiveDeadline = _getEffectiveDeadline();
-    final effectiveTitle =
-        (parsed?.title.trim().isNotEmpty ?? false)
-            ? parsed!.title.trim()
-            : (text.isNotEmpty ? text : null);
+    final effectiveTitle = (parsed?.title.trim().isNotEmpty ?? false)
+        ? parsed!.title.trim()
+        : (text.isNotEmpty ? text : null);
 
     Navigator.of(context).pop(
       _QuickAddAction(
@@ -343,8 +342,11 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                           DateTime targetDate;
                           switch (shortcut) {
                             case QuickDeadlineShortcut.today:
-                              targetDate =
-                                  DateTime(clock.year, clock.month, clock.day);
+                              targetDate = DateTime(
+                                clock.year,
+                                clock.month,
+                                clock.day,
+                              );
                               break;
                             case QuickDeadlineShortcut.tomorrow:
                               targetDate = DateTime(

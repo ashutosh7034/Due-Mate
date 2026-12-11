@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DueMate Support</title>
+  <meta name="description" content="Troubleshooting and FAQs for DueMate reminders, accounts, tasks, backup, and deletion.">
+  <link rel="canonical" href="https://YOUR-SITE.netlify.app/support.html">
+  <link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><nav class="nav container" aria-label="Primary navigation"><a class="brand" href="index.html"><img src="assets/logo.png" alt="">DueMate</a><button class="menu-button" type="button" aria-expanded="false" aria-controls="nav-links" data-menu-button>Menu</button><div class="nav-links" id="nav-links" data-nav-links><a href="index.html">Home</a><a href="privacy-policy.html">Privacy</a><a href="account-deletion.html">Delete Account</a></div></nav></header>
+  <main id="main">
+    <header class="page-hero"><div class="container"><div class="eyebrow">Help center</div><h1>DueMate Support</h1><p>DueMate is a productivity app for tasks, deadlines, recurring reminders, calendar planning, and focus.</p></div></header>
+    <div class="container">
+      <article class="support-content">
+        <section><h2>Frequently asked questions</h2><div class="faq">
+          <details><summary>Why am I not receiving notifications?</summary><p>Check Android notification permission for DueMate, the app notification settings, and battery-optimization restrictions. On Android 12 and later, exact-alarm permission may also be required for on-time alarms. DueMate can fall back to inexact delivery when exact alarms are denied.</p></details>
+          <details><summary>How do I create a recurring reminder?</summary><p>Create or edit a task, enable recurring behavior, and choose the recurrence type and schedule supported by the task editor. Reminder schedules are then associated with the task.</p></details>
+          <details><summary>How do I snooze a reminder?</summary><p>Open a delivered reminder or notification and choose a snooze option, or reschedule the task where that action is available. You can manage snooze timing from the task interface.</p></details>
+          <details><summary>How do I delete a task?</summary><p>Open the task details or select the task list deletion action, confirm deletion, and the app will remove the task and related reminders. Deleting categories can also offer reassignment or unassignment for existing tasks.</p></details>
+          <details><summary>How do I delete my account?</summary><p>Open Profile, select Delete Account, review the warning, and confirm. The app clears local account credentials and local task data. Read the <a href="account-deletion.html">Account Deletion page</a> for details.</p></details>
+          <details><summary>How do I restore a backup?</summary><p>Open Profile and Data &amp; Backup, paste or enter your exported JSON, validate it, and choose merge or replace mode. Replace mode asks for confirmation because it deletes current tasks and categories before restoring.</p></details>
+          <details><summary>Why can't I reset my local password?</summary><p>Email password reset is only implemented as a cloud-authentication action. The verified current source uses local account records and has no cloud reset backend. Keep the account credentials on the same device or use app account deletion and registration if a reset is unavailable.</p></details>
+        </div></section>
+        <section><h2>Reminder troubleshooting</h2><div class="support-grid"><article class="card"><h3>Notifications blocked</h3><p>Enable Post Notifications and DueMate notification channels in Android Settings.</p></article><article class="card"><h3>Alarm timing differs</h3><p>Enable exact-alarm permission where available. Device battery restrictions or denied permission can cause fallback timing.</p></article><article class="card"><h3>Reminders after reboot</h3><p>DueMate listens for boot-completed events and reschedules saved reminders. If Android stopped the app or the device missed boot actions, reopen the app and review reminders.</p></article><article class="card"><h3>No sound or vibration</h3><p>Check Android volume, Do Not Disturb, app notification-channel sound settings, and device vibration settings.</p></article></div></section>
+        <section><h2>Backup and restore guidance</h2><p>Exports contain tasks, subtasks, categories, and reminders in JSON. The app copies this JSON to the clipboard. The user must paste it into a secure location or file manager workflow. Backups do not currently include profile photos or local account passwords.</p><p>Before replacement restore, export a new backup. Replacement mode clears existing task and category data and cannot be undone within the app.</p></section>
+        <section><h2>Account access</h2><p>Sign in with the email and password used during local registration. DueMate lowercases emails and verifies a locally stored password hash. If you cannot access the account, use account deletion and registration only after preserving any needed JSON backup.</p></section>
+        <section><h2>Contact support</h2><div class="notice warning"><strong>Contact email not verified:</strong> [DEVELOPER SUPPORT EMAIL REQUIRED]</div><p>Before contacting support, record the app version, Android version, device model, and the exact issue. Do not send passwords or password-reset credentials.</p></section>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="container"><div class="footer-grid"><div><a class="brand" href="index.html"><img src="assets/logo.png" alt="">DueMate</a></div><div><h3>Support</h3><div class="footer-links"><a href="account-deletion.html">Account Deletion</a><a href="privacy-policy.html">Privacy</a></div></div><div><h3>More</h3><div class="footer-links"><a href="terms-of-service.html">Terms</a><a href="data-safety.html">Data Safety</a></div></div></div><div class="footer-bottom">© <span data-year></span> DueMate.</div></div></footer>
+  <script src="js/main.js"></script>
+</body>
+</html>

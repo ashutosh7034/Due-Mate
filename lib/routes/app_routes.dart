@@ -20,7 +20,6 @@ class AppRoutes {
   static const String categoryEditor = '/category-editor';
   static const String about = '/about';
   static const String notificationSettings = '/notification-settings';
-  static const String notificationDiagnostics = '/notification-diagnostics';
   static const String appearanceSettings = '/appearance-settings';
   static const String dataManagement = '/data-management';
 }

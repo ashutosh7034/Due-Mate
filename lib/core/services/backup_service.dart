@@ -162,7 +162,14 @@ class BackupService {
         );
       }
 
-      final version = decoded['version'] as int? ?? 0;
+      final rawVersion = decoded['version'];
+      if (rawVersion != null && rawVersion is! int) {
+        return const BackupValidationResult(
+          isValid: false,
+          errorMessage: 'Corrupt backup: "version" must be an integer.',
+        );
+      }
+      final version = (rawVersion as int?) ?? 0;
       if (version > currentVersion) {
         return BackupValidationResult(
           isValid: false,
@@ -172,15 +179,31 @@ class BackupService {
       }
 
       final dynamic tasksList = decoded['tasks'];
-      if (tasksList is! List) {
+      if (tasksList is! List ||
+          tasksList.any((item) => item is! Map<String, dynamic>)) {
         return const BackupValidationResult(
           isValid: false,
-          errorMessage: 'Corrupt backup: Missing "tasks" array.',
+          errorMessage: 'Corrupt backup: Invalid or missing "tasks" array.',
         );
       }
 
       final dynamic categoriesList = decoded['categories'] ?? [];
+      if (categoriesList is! List ||
+          categoriesList.any((item) => item is! Map<String, dynamic>)) {
+        return const BackupValidationResult(
+          isValid: false,
+          errorMessage: 'Corrupt backup: Invalid "categories" array.',
+        );
+      }
+
       final dynamic remindersList = decoded['reminders'] ?? [];
+      if (remindersList is! List ||
+          remindersList.any((item) => item is! Map<String, dynamic>)) {
+        return const BackupValidationResult(
+          isValid: false,
+          errorMessage: 'Corrupt backup: Invalid "reminders" array.',
+        );
+      }
 
       DateTime? exportedAt;
       if (decoded['exportedAt'] is String) {
@@ -190,8 +213,8 @@ class BackupService {
       return BackupValidationResult(
         isValid: true,
         taskCount: tasksList.length,
-        categoryCount: categoriesList is List ? categoriesList.length : 0,
-        reminderCount: remindersList is List ? remindersList.length : 0,
+        categoryCount: categoriesList.length,
+        reminderCount: remindersList.length,
         exportedAt: exportedAt,
         version: version,
       );

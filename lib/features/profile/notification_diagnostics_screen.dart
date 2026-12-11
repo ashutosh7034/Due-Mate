@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,17 +8,17 @@ import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/theme/spacing.dart';
 import '../../providers/core_providers.dart';
-import '../../routes/app_routes.dart';
 
 /// Status and diagnostics screen for DueMate notifications, alarm access,
-/// Android channels, and pending reminder schedules.
+/// Android channels, and pending reminder schedules (debug builds only).
 class NotificationDiagnosticsScreen extends ConsumerStatefulWidget {
   const NotificationDiagnosticsScreen({super.key});
 
   static Future<void> open(BuildContext context) {
+    if (!kDebugMode) return Future.value();
     return Navigator.of(context).push(
       MaterialPageRoute(
-        settings: const RouteSettings(name: AppRoutes.notificationDiagnostics),
+        settings: const RouteSettings(name: '/debug-notification-diagnostics'),
         builder: (_) => const NotificationDiagnosticsScreen(),
       ),
     );

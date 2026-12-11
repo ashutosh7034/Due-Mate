@@ -74,71 +74,79 @@ void main() {
   // TASK #1 — NAVIGATION & CREATION FLOW REGRESSION TESTS (TESTS 1 - 5)
   // ===========================================================================
   group('TASK #1: Navigation & Task Creation Flow', () {
-    testWidgets('TEST 1: Quick Add -> More options -> Add task persists exactly 1 task and closes flow', (tester) async {
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp(
-            home: Scaffold(
-              body: Builder(
-                builder: (context) => ElevatedButton(
-                  onPressed: () => QuickAddSheet.show(context),
-                  child: const Text('Open Quick Add'),
+    testWidgets(
+      'TEST 1: Quick Add -> More options -> Add task persists exactly 1 task and closes flow',
+      (tester) async {
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => ElevatedButton(
+                    onPressed: () => QuickAddSheet.show(context),
+                    child: const Text('Open Quick Add'),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
-      await settle(tester);
+        );
+        await settle(tester);
 
-      // 1. Open Quick Add
-      await tester.tap(find.text('Open Quick Add'));
-      await settle(tester);
-      expect(find.text('Quick add'), findsOneWidget);
+        // 1. Open Quick Add
+        await tester.tap(find.text('Open Quick Add'));
+        await settle(tester);
+        expect(find.text('Quick add'), findsOneWidget);
 
-      // 2. Enter task title
-      await tester.enterText(find.byType(TextField), 'Prepare project presentation');
-      await settle(tester);
+        // 2. Enter task title
+        await tester.enterText(
+          find.byType(TextField),
+          'Prepare project presentation',
+        );
+        await settle(tester);
 
-      // 3. Tap More options
-      await tester.tap(find.text('More options'));
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.pump(const Duration(milliseconds: 350));
-      await settle(tester);
+        // 3. Tap More options
+        await tester.tap(find.text('More options'));
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pump(const Duration(milliseconds: 350));
+        await settle(tester);
 
-      // Verify Quick Add closed and Full Editor is visible with title preserved
-      expect(find.text('Quick add'), findsNothing);
-      expect(find.text('New task'), findsOneWidget);
-      expect(find.text('Prepare project presentation'), findsOneWidget);
+        // Verify Quick Add closed and Full Editor is visible with title preserved
+        expect(find.text('Quick add'), findsNothing);
+        expect(find.text('New task'), findsOneWidget);
+        expect(find.text('Prepare project presentation'), findsOneWidget);
 
-      // 4. Scroll to Add task in full editor and tap Add task once
-      await tester.scrollUntilVisible(
-        find.widgetWithText(FilledButton, 'Add task'),
-        400,
-        scrollable: find.byType(Scrollable).first,
-        maxScrolls: 20,
-      );
-      await settle(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Add task'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.pump(const Duration(milliseconds: 350));
-      await settle(tester);
+        // 4. Scroll to Add task in full editor and tap Add task once
+        await tester.scrollUntilVisible(
+          find.widgetWithText(FilledButton, 'Add task'),
+          400,
+          scrollable: find.byType(Scrollable).first,
+          maxScrolls: 20,
+        );
+        await settle(tester);
+        await tester.tap(find.widgetWithText(FilledButton, 'Add task'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pump(const Duration(milliseconds: 350));
+        await settle(tester);
 
-      // 5. Verify complete flow closed and Quick Add did NOT reopen
-      expect(find.text('New task'), findsNothing);
-      expect(find.text('Quick add'), findsNothing);
+        // 5. Verify complete flow closed and Quick Add did NOT reopen
+        expect(find.text('New task'), findsNothing);
+        expect(find.text('Quick add'), findsNothing);
 
-      // 6. Verify exactly one task was persisted in SQLite
-      final tasks = await container.read(taskRepositoryProvider).getTasks();
-      expect(tasks, hasLength(1));
-      expect(tasks.first.title, 'Prepare project presentation');
+        // 6. Verify exactly one task was persisted in SQLite
+        final tasks = await container.read(taskRepositoryProvider).getTasks();
+        expect(tasks, hasLength(1));
+        expect(tasks.first.title, 'Prepare project presentation');
 
-      await teardownWidget(tester);
-    });
+        await teardownWidget(tester);
+      },
+    );
 
-    testWidgets('TEST 2: Create a task directly from the full form', (tester) async {
+    testWidgets('TEST 2: Create a task directly from the full form', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
@@ -189,7 +197,9 @@ void main() {
       await teardownWidget(tester);
     });
 
-    testWidgets('TEST 3: Cancel More options closes sheet without saving', (tester) async {
+    testWidgets('TEST 3: Cancel More options closes sheet without saving', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
@@ -257,7 +267,9 @@ void main() {
             _FailingReminderService(
               notifications: fakeNotifications,
               reminders: container.read(reminderRepositoryProvider),
-              notificationCenter: container.read(notificationRepositoryProvider),
+              notificationCenter: container.read(
+                notificationRepositoryProvider,
+              ),
               tasks: container.read(taskRepositoryProvider),
               settings: container.read(settingsRepositoryProvider),
             ),
@@ -287,47 +299,62 @@ void main() {
   // TASK #2 — GLOBAL DEFAULT ALARM & NOTIFICATION SETTINGS (TESTS 6 - 14)
   // ===========================================================================
   group('TASK #2: Consistent Default Settings Application', () {
-    test('TEST 6: Global alert type = Standard notification applies by default', () async {
-      final settingsRepo = container.read(settingsRepositoryProvider);
-      await settingsRepo.save(
-        const UserSettings(defaultAlarmType: 'standard'),
-      );
+    test(
+      'TEST 6: Global alert type = Standard notification applies by default',
+      () async {
+        final settingsRepo = container.read(settingsRepositoryProvider);
+        await settingsRepo.save(
+          const UserSettings(defaultAlarmType: 'standard'),
+        );
 
-      final controller = container.read(taskControllerProvider);
-      final result = await controller.createTask(TaskDraft(title: 'Standard Task'));
-      expect(result.isSuccess, isTrue);
+        final controller = container.read(taskControllerProvider);
+        final result = await controller.createTask(
+          TaskDraft(title: 'Standard Task'),
+        );
+        expect(result.isSuccess, isTrue);
 
-      final tasks = await container.read(taskRepositoryProvider).getTasks();
-      expect(tasks.first.alarmType, AlarmType.standard);
-    });
+        final tasks = await container.read(taskRepositoryProvider).getTasks();
+        expect(tasks.first.alarmType, AlarmType.standard);
+      },
+    );
 
-    test('TEST 7: Global alert type = Sound & vibration alarm applies by default', () async {
-      final settingsRepo = container.read(settingsRepositoryProvider);
-      await settingsRepo.save(
-        const UserSettings(defaultAlarmType: 'soundVibration'),
-      );
+    test(
+      'TEST 7: Global alert type = Sound & vibration alarm applies by default',
+      () async {
+        final settingsRepo = container.read(settingsRepositoryProvider);
+        await settingsRepo.save(
+          const UserSettings(defaultAlarmType: 'soundVibration'),
+        );
 
-      final controller = container.read(taskControllerProvider);
-      final result = await controller.createTask(TaskDraft(title: 'Sound & Vib Task'));
-      expect(result.isSuccess, isTrue);
+        final controller = container.read(taskControllerProvider);
+        final result = await controller.createTask(
+          TaskDraft(title: 'Sound & Vib Task'),
+        );
+        expect(result.isSuccess, isTrue);
 
-      final tasks = await container.read(taskRepositoryProvider).getTasks();
-      expect(tasks.first.alarmType, AlarmType.soundVibration);
-    });
+        final tasks = await container.read(taskRepositoryProvider).getTasks();
+        expect(tasks.first.alarmType, AlarmType.soundVibration);
+      },
+    );
 
-    test('TEST 8: Global alert type = Full alarm screen applies by default', () async {
-      final settingsRepo = container.read(settingsRepositoryProvider);
-      await settingsRepo.save(
-        const UserSettings(defaultAlarmType: 'alarmScreen'),
-      );
+    test(
+      'TEST 8: Global alert type = Full alarm screen applies by default',
+      () async {
+        final settingsRepo = container.read(settingsRepositoryProvider);
+        await settingsRepo.save(
+          const UserSettings(defaultAlarmType: 'alarmScreen'),
+        );
 
-      final controller = container.read(taskControllerProvider);
-      final result = await controller.createTask(TaskDraft(title: 'Alarm Screen Task'));
-      expect(result.isSuccess, isTrue);
+        final controller = container.read(taskControllerProvider);
+        final result = await controller.createTask(
+          TaskDraft(title: 'Alarm Screen Task'),
+        );
+        expect(result.isSuccess, isTrue);
 
-      final tasks = await container.read(taskRepositoryProvider).getTasks();
-      expect(tasks.first.alarmType, AlarmType.alarmScreen);
-    });
+        final tasks = await container.read(taskRepositoryProvider).getTasks();
+        expect(tasks.first.alarmType, AlarmType.alarmScreen);
+      },
+    );
 
     test('TEST 9: Global repeat enabled with configured interval is inherited by new tasks', () async {
       final settingsRepo = container.read(settingsRepositoryProvider);
@@ -339,7 +366,9 @@ void main() {
       );
 
       final controller = container.read(taskControllerProvider);
-      final result = await controller.createTask(TaskDraft(title: 'Repeating Task'));
+      final result = await controller.createTask(
+        TaskDraft(title: 'Repeating Task'),
+      );
       expect(result.isSuccess, isTrue);
 
       final tasks = await container.read(taskRepositoryProvider).getTasks();
@@ -347,55 +376,61 @@ void main() {
       expect(tasks.first.repeatIntervalMinutes, 30);
     });
 
-    test('TEST 10: Global repeat disabled does not inherit overdue repetition', () async {
-      final settingsRepo = container.read(settingsRepositoryProvider);
-      await settingsRepo.save(
-        const UserSettings(
-          defaultRepeatUntilCompleted: false,
-          defaultRepeatIntervalMinutes: 15,
-        ),
-      );
+    test(
+      'TEST 10: Global repeat disabled does not inherit overdue repetition',
+      () async {
+        final settingsRepo = container.read(settingsRepositoryProvider);
+        await settingsRepo.save(
+          const UserSettings(
+            defaultRepeatUntilCompleted: false,
+            defaultRepeatIntervalMinutes: 15,
+          ),
+        );
 
-      final controller = container.read(taskControllerProvider);
-      final result = await controller.createTask(TaskDraft(title: 'No Repeat Task'));
-      expect(result.isSuccess, isTrue);
+        final controller = container.read(taskControllerProvider);
+        final result = await controller.createTask(
+          TaskDraft(title: 'No Repeat Task'),
+        );
+        expect(result.isSuccess, isTrue);
 
-      final tasks = await container.read(taskRepositoryProvider).getTasks();
-      expect(tasks.first.repeatUntilCompleted, isFalse);
-    });
+        final tasks = await container.read(taskRepositoryProvider).getTasks();
+        expect(tasks.first.repeatUntilCompleted, isFalse);
+      },
+    );
 
-    test('TEST 11: Explicit task-level alarm selection overrides global default', () async {
-      final settingsRepo = container.read(settingsRepositoryProvider);
-      await settingsRepo.save(
-        const UserSettings(
-          defaultAlarmType: 'standard',
-          defaultRepeatUntilCompleted: false,
-        ),
-      );
+    test(
+      'TEST 11: Explicit task-level alarm selection overrides global default',
+      () async {
+        final settingsRepo = container.read(settingsRepositoryProvider);
+        await settingsRepo.save(
+          const UserSettings(
+            defaultAlarmType: 'standard',
+            defaultRepeatUntilCompleted: false,
+          ),
+        );
 
-      final controller = container.read(taskControllerProvider);
-      // Explicitly request alarmScreen and repeatUntilCompleted = true
-      final draft = TaskDraft(
-        title: 'Explicit Override Task',
-        alarmType: AlarmType.alarmScreen,
-        repeatUntilCompleted: true,
-        repeatIntervalMinutes: 10,
-      );
+        final controller = container.read(taskControllerProvider);
+        // Explicitly request alarmScreen and repeatUntilCompleted = true
+        final draft = TaskDraft(
+          title: 'Explicit Override Task',
+          alarmType: AlarmType.alarmScreen,
+          repeatUntilCompleted: true,
+          repeatIntervalMinutes: 10,
+        );
 
-      final result = await controller.createTask(draft);
-      expect(result.isSuccess, isTrue);
+        final result = await controller.createTask(draft);
+        expect(result.isSuccess, isTrue);
 
-      final tasks = await container.read(taskRepositoryProvider).getTasks();
-      expect(tasks.first.alarmType, AlarmType.alarmScreen);
-      expect(tasks.first.repeatUntilCompleted, isTrue);
-      expect(tasks.first.repeatIntervalMinutes, 10);
-    });
+        final tasks = await container.read(taskRepositoryProvider).getTasks();
+        expect(tasks.first.alarmType, AlarmType.alarmScreen);
+        expect(tasks.first.repeatUntilCompleted, isTrue);
+        expect(tasks.first.repeatIntervalMinutes, 10);
+      },
+    );
 
     test('TEST 12: Change global defaults after task creation preserves existing task settings', () async {
       final settingsRepo = container.read(settingsRepositoryProvider);
-      await settingsRepo.save(
-        const UserSettings(defaultAlarmType: 'standard'),
-      );
+      await settingsRepo.save(const UserSettings(defaultAlarmType: 'standard'));
 
       final controller = container.read(taskControllerProvider);
       await controller.createTask(TaskDraft(title: 'Original Task'));
@@ -422,7 +457,10 @@ void main() {
       await settingsRepo.save(settings);
 
       // 1. TaskDraft created via withDefaults (as done in More Options / TaskEditorSheet)
-      final fullDraft = TaskDraft.withDefaults(settings, title: 'From Full Form');
+      final fullDraft = TaskDraft.withDefaults(
+        settings,
+        title: 'From Full Form',
+      );
 
       // 2. TaskDraft created via Quick Add
       final quickDraft = TaskDraft(
@@ -472,16 +510,19 @@ void main() {
   // TASK #3 — SMART DEADLINE SHORTCUTS & TIME PRECEDENCE (TESTS 15 - 24)
   // ===========================================================================
   group('TASK #3: Smart Deadline Shortcuts & Natural Language Precedence', () {
-    test('TEST 15: Select Today sets deadline to Today at 11:59 PM local time', () {
-      final now = DateTime(2026, 10, 22, 14, 30);
-      final deadline = DateTime(now.year, now.month, now.day, 23, 59);
+    test(
+      'TEST 15: Select Today sets deadline to Today at 11:59 PM local time',
+      () {
+        final now = DateTime(2026, 10, 22, 14, 30);
+        final deadline = DateTime(now.year, now.month, now.day, 23, 59);
 
-      expect(deadline.year, 2026);
-      expect(deadline.month, 10);
-      expect(deadline.day, 22);
-      expect(deadline.hour, 23);
-      expect(deadline.minute, 59);
-    });
+        expect(deadline.year, 2026);
+        expect(deadline.month, 10);
+        expect(deadline.day, 22);
+        expect(deadline.hour, 23);
+        expect(deadline.minute, 59);
+      },
+    );
 
     test('TEST 16: Select Tomorrow sets deadline to Tomorrow at 11:59 PM local time', () {
       final now = DateTime(2026, 10, 22, 14, 30);
@@ -516,7 +557,10 @@ void main() {
 
     test('TEST 19: Parse "Submit assignment tomorrow at 7 PM" produces 7:00 PM, NOT 11:59 PM', () {
       final now = DateTime(2026, 10, 22, 10, 0);
-      final result = QuickAddParser.parse('Submit assignment tomorrow at 7 PM', now: now);
+      final result = QuickAddParser.parse(
+        'Submit assignment tomorrow at 7 PM',
+        now: now,
+      );
 
       expect(result.matchedDate, isTrue);
       expect(result.matchedTime, isTrue);
@@ -539,7 +583,13 @@ void main() {
       expect(todayDeadline.minute, 59);
 
       // Switched to Tomorrow
-      final tomorrowDeadline = DateTime(now.year, now.month, now.day + 1, 23, 59);
+      final tomorrowDeadline = DateTime(
+        now.year,
+        now.month,
+        now.day + 1,
+        23,
+        59,
+      );
       expect(tomorrowDeadline.day, 23);
       expect(tomorrowDeadline.hour, 23);
       expect(tomorrowDeadline.minute, 59);
@@ -547,14 +597,23 @@ void main() {
 
     test('TEST 21: Natural language parsed explicit time takes precedence when switching shortcuts', () {
       final now = DateTime(2026, 10, 22, 10, 0);
-      final parsed = QuickAddParser.parse('Meeting tomorrow at 4:30 PM', now: now);
+      final parsed = QuickAddParser.parse(
+        'Meeting tomorrow at 4:30 PM',
+        now: now,
+      );
 
       expect(parsed.matchedTime, isTrue);
       final parsedHour = parsed.deadline!.hour; // 16
       final parsedMinute = parsed.deadline!.minute; // 30
 
       // When user clicks Today shortcut, 4:30 PM is preserved!
-      final todayTarget = DateTime(now.year, now.month, now.day, parsedHour, parsedMinute);
+      final todayTarget = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        parsedHour,
+        parsedMinute,
+      );
       expect(todayTarget.day, 22);
       expect(todayTarget.hour, 16);
       expect(todayTarget.minute, 30);
@@ -578,21 +637,39 @@ void main() {
 
       // 3. Leap-year: Feb 28 2024 + 1 day -> Feb 29 2024
       final leapFeb28 = DateTime(2024, 2, 28, 10, 0);
-      final leapFeb29 = DateTime(leapFeb28.year, leapFeb28.month, leapFeb28.day + 1, 23, 59);
+      final leapFeb29 = DateTime(
+        leapFeb28.year,
+        leapFeb28.month,
+        leapFeb28.day + 1,
+        23,
+        59,
+      );
       expect(leapFeb29.year, 2024);
       expect(leapFeb29.month, 2);
       expect(leapFeb29.day, 29);
 
       // 4. Non leap-year: Feb 28 2023 + 1 day -> Mar 1 2023
       final nonLeapFeb28 = DateTime(2023, 2, 28, 10, 0);
-      final mar1 = DateTime(nonLeapFeb28.year, nonLeapFeb28.month, nonLeapFeb28.day + 1, 23, 59);
+      final mar1 = DateTime(
+        nonLeapFeb28.year,
+        nonLeapFeb28.month,
+        nonLeapFeb28.day + 1,
+        23,
+        59,
+      );
       expect(mar1.year, 2023);
       expect(mar1.month, 3);
       expect(mar1.day, 1);
 
       // 5. One week later over month boundary: Oct 28 + 7 days -> Nov 4
       final oct28 = DateTime(2026, 10, 28);
-      final oneWeekOver = DateTime(oct28.year, oct28.month, oct28.day + 7, 23, 59);
+      final oneWeekOver = DateTime(
+        oct28.year,
+        oct28.month,
+        oct28.day + 7,
+        23,
+        59,
+      );
       expect(oneWeekOver.month, 11);
       expect(oneWeekOver.day, 4);
     });
@@ -650,16 +727,19 @@ void main() {
       );
 
       await controller.createTask(original);
-      final savedOriginal = (await container.read(taskRepositoryProvider).getTasks()).first;
+      final savedOriginal =
+          (await container.read(taskRepositoryProvider).getTasks()).first;
 
       // Now change global settings to standard
-      await container.read(settingsRepositoryProvider).save(
-        const UserSettings(
-          defaultAlarmType: 'standard',
-          defaultRepeatUntilCompleted: false,
-          defaultRepeatIntervalMinutes: 15,
-        ),
-      );
+      await container
+          .read(settingsRepositoryProvider)
+          .save(
+            const UserSettings(
+              defaultAlarmType: 'standard',
+              defaultRepeatUntilCompleted: false,
+              defaultRepeatIntervalMinutes: 15,
+            ),
+          );
 
       // Hydrate editor draft from existing task
       final editDraft = TaskDraft.fromTask(savedOriginal);
@@ -668,7 +748,8 @@ void main() {
 
       await controller.updateTask(savedOriginal, editDraft);
 
-      final updatedTask = (await container.read(taskRepositoryProvider).getTasks()).first;
+      final updatedTask =
+          (await container.read(taskRepositoryProvider).getTasks()).first;
       expect(updatedTask.title, 'Updated Title Only');
       // All existing settings are preserved and NOT replaced by global defaults!
       expect(updatedTask.alarmType, AlarmType.soundVibration);
